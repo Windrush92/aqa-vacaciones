@@ -19,6 +19,7 @@ const MOTIVOS = [
   { id: 'vacaciones', label: 'Vacaciones' },
   { id: 'franco',     label: 'Franco' },
   { id: 'dia_off',    label: 'Día off' },
+  { id: 'cumpleanos', label: 'Cumpleaños' },
   { id: 'licencia',   label: 'Estudio / Licencia' },
 ];
 

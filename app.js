@@ -18,6 +18,7 @@ const TEAM = [
 const MOTIVOS = [
   { id: 'vacaciones', label: 'Vacaciones' },
   { id: 'franco',     label: 'Franco' },
+  { id: 'dia_off',    label: 'Día off' },
   { id: 'licencia',   label: 'Estudio / Licencia' },
 ];
 

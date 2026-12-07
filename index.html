@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AQA — Vacaciones Atención al Cliente</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500..700;1,9..144,400..600&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="masthead">
+      <div class="masthead-top">
+        <div class="brand-lockup">
+          <img src="logo-aqa.png" alt="AQA" class="brand-logo">
+          <h1 class="brand-title">Vacaciones <span class="title-italic">Atención al Cliente</span></h1>
+        </div>
+
+        <div class="masthead-actions">
+          <button type="button" id="btnToday" class="btn btn-ghost">Hoy</button>
+          <button type="button" id="btnShare" class="btn btn-outline">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+            Compartir
+          </button>
+          <button type="button" id="btnNewEvent" class="btn btn-ink">+ Cargar ausencia</button>
+        </div>
+      </div>
+
+      <div class="masthead-bar">
+        <div class="team-strip" role="group" aria-label="Filtrar por asesor">
+          <button type="button" class="member-pill is-active" data-member="all">
+            <span class="pill-dot-all"></span>
+            <span>Todos</span>
+            <span class="pill-count" id="count-all">0</span>
+          </button>
+          <div id="memberPills" class="member-pills-list"></div>
+        </div>
+
+        <div class="view-controls">
+          <div class="month-nav" aria-label="Navegación de período">
+            <button type="button" id="btnPrev" class="icon-btn" aria-label="Período anterior">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+            </button>
+            <h2 id="currentPeriodLabel" class="period-label" tabindex="-1">Diciembre 2026</h2>
+            <button type="button" id="btnNext" class="icon-btn" aria-label="Período siguiente">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+          </div>
+
+          <div class="view-tabs" role="tablist" aria-label="Vistas del calendario">
+            <button type="button" role="tab" aria-selected="true" class="view-tab is-active" data-view="month">Mes</button>
+            <button type="button" role="tab" aria-selected="false" class="view-tab" data-view="team">Semana</button>
+            <button type="button" role="tab" aria-selected="false" class="view-tab" data-view="summary">Por Asesor</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="stage">
+      <section class="calendar-stage" id="calendarStage" aria-live="polite"></section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <!-- Native Modal Dialog: Create / Edit Vacation -->
+  <dialog id="eventDialog" closedby="any" aria-labelledby="eventDialogTitle">
+    <form id="eventForm" class="dialog-card" method="dialog">
+      <div class="dialog-head">
+        <h1 id="eventDialogTitle" class="dialog-title">Cargar ausencia</h1>
+        <button type="button" id="btnCloseEventDialog" class="icon-btn" aria-label="Cerrar diálogo">✕</button>
+      </div>
+
+      <div class="dialog-fields">
+        <div class="field">
+          <span class="field-label">Asesor</span>
+          <div class="chip-grid" id="evMembersGrid" role="group" aria-label="Asesores"></div>
+        </div>
+
+        <div class="field">
+          <span class="field-label">Motivo</span>
+          <div class="chip-grid" id="evCategoryGrid" role="radiogroup" aria-label="Motivo"></div>
+        </div>
+
+        <div class="field-row">
+          <label class="field">
+            <span class="field-label">Desde</span>
+            <input type="date" id="evStartDate" required autofocus>
+          </label>
+          <label class="field">
+            <span class="field-label">Hasta</span>
+            <input type="date" id="evEndDate" required>
+          </label>
+        </div>
+
+        <label class="field">
+          <span class="field-label">Nota (opcional)</span>
+          <input type="text" id="evNotes" maxlength="80" placeholder="Ej: Cubre Agus, turno mañana...">
+        </label>
+      </div>
+
+      <div class="dialog-actions">
+        <button type="button" id="btnDeleteEvent" class="btn btn-danger-ghost" hidden>Eliminar</button>
+        <div class="dialog-actions-right">
+          <button type="button" id="btnCancelEvent" class="btn btn-ghost">Cancelar</button>
+          <button type="submit" class="btn btn-ink">Guardar</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Native Modal Dialog: Share -->
+  <dialog id="shareDialog" closedby="any" aria-labelledby="shareDialogTitle">
+    <div class="dialog-card">
+      <div class="dialog-head">
+        <h1 id="shareDialogTitle" class="dialog-title">Compartir calendario</h1>
+        <button type="button" id="btnCloseShareDialog" class="icon-btn" aria-label="Cerrar diálogo">✕</button>
+      </div>
+
+      <div class="share-sections">
+        <div class="share-box">
+          <h3>Link del calendario</h3>
+          <p>Compartí este enlace con el equipo. Todo lo que carguen se guarda y sincroniza en vivo para todos.</p>
+          <div class="share-link-row">
+            <input type="text" id="shareUrlInput" readonly aria-label="Enlace compartible">
+            <button type="button" id="btnCopyShareUrl" class="btn btn-ink">Copiar</button>
+          </div>
+        </div>
+
+        <div class="share-box">
+          <h3>Respaldo</h3>
+          <div class="share-btn-row">
+            <button type="button" id="btnExportJson" class="btn btn-outline">Descargar .JSON</button>
+            <label class="btn btn-ghost file-btn">
+              Importar .JSON
+              <input type="file" id="inputImportJson" accept=".json,application/json" hidden>
+            </label>
+            <button type="button" id="btnClearAll" class="btn btn-danger-ghost">Vaciar todo</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="app.js" type="module"></script>
+</body>
+</html>

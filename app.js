@@ -16,11 +16,12 @@ const TEAM = [
 ];
 
 const MOTIVOS = [
-  { id: 'vacaciones', label: 'Vacaciones' },
-  { id: 'franco',     label: 'Franco' },
-  { id: 'dia_off',    label: 'Día off' },
-  { id: 'cumpleanos', label: 'Cumpleaños' },
-  { id: 'licencia',   label: 'Estudio / Licencia' },
+  { id: 'vacaciones',    label: 'Vacaciones' },
+  { id: 'franco',        label: 'Franco' },
+  { id: 'dia_off',       label: 'Día off' },
+  { id: 'cumpleanos',    label: 'Cumpleaños' },
+  { id: 'licencia',      label: 'Estudio / Licencia' },
+  { id: 'personalizado', label: 'Personalizado' },
 ];
 
 const STORAGE_KEY = 'aqa_vacaciones_atc_v2';
@@ -105,11 +106,17 @@ async function initApp() {
   renderAll();
 }
 
+function getMotivoLabel(ev) {
+  if (ev.motivo === 'personalizado' && ev.customLabel) return ev.customLabel;
+  return (MOTIVOS.find((m) => m.id === ev.motivo) || MOTIVOS[0]).label;
+}
+
 function mapRowToEvent(row) {
   return {
     id: row.id,
     members: row.members || [],
     motivo: row.motivo,
+    customLabel: row.custom_label || '',
     startDate: row.start_date,
     endDate: row.end_date,
     notes: row.notes || '',
@@ -368,7 +375,6 @@ function renderSummaryView(container) {
       for (const ev of memberEvents) {
         const card = document.createElement('div');
         card.className = 'board-card';
-        const motivo = MOTIVOS.find((m) => m.id === ev.motivo) || MOTIVOS[0];
         const endIso = ev.endDate || ev.startDate;
         const rangeLabel = endIso === ev.startDate
           ? formatShortDate(ev.startDate)
@@ -376,7 +382,7 @@ function renderSummaryView(container) {
 
         card.innerHTML = `
           <div class="board-card-date">${rangeLabel}</div>
-          <div class="board-card-title" style="color:${member.ink}">${motivo.label}</div>
+          <div class="board-card-title" style="color:${member.ink}">${escapeHtml(getMotivoLabel(ev))}</div>
           ${ev.notes ? `<div style="font-size:12px; color:var(--ink-muted);">${escapeHtml(ev.notes)}</div>` : ''}
         `;
         card.addEventListener('click', () => openEventModal({ event: ev }));
@@ -542,7 +548,7 @@ function renderTeamMatrixView(container) {
 
 function createVacationChip(ev, forceMember = null) {
   const primaryMember = forceMember || TEAM.find((t) => t.id === ev.members[0]) || TEAM[0];
-  const motivo = MOTIVOS.find((m) => m.id === ev.motivo) || MOTIVOS[0];
+  const motivoLabel = getMotivoLabel(ev);
   const names = ev.members
     .map((id) => TEAM.find((t) => t.id === id)?.name)
     .filter(Boolean)
@@ -553,9 +559,9 @@ function createVacationChip(ev, forceMember = null) {
   btn.className = 'event-chip';
   btn.style.background = primaryMember.bg;
   btn.style.color = primaryMember.ink;
-  btn.title = ev.notes ? `${names} — ${motivo.label} (${ev.notes})` : `${names} — ${motivo.label}`;
+  btn.title = ev.notes ? `${names} — ${motivoLabel} (${ev.notes})` : `${names} — ${motivoLabel}`;
 
-  const label = forceMember ? motivo.label : `${names} · ${motivo.label}`;
+  const label = forceMember ? motivoLabel : `${names} · ${motivoLabel}`;
   btn.innerHTML = `<span class="event-chip-title">${escapeHtml(label)}</span>`;
 
   btn.addEventListener('click', (e) => {
@@ -698,6 +704,7 @@ function openEventModal({ event = null, startDate = null, endDate = null, member
   document.getElementById('evStartDate').value = event ? event.startDate : defaultDate;
   document.getElementById('evEndDate').value = event ? (event.endDate || event.startDate) : (endDate || defaultDate);
   document.getElementById('evNotes').value = event ? (event.notes || '') : '';
+  document.getElementById('evCustomMotivo').value = event ? (event.customLabel || '') : '';
   document.getElementById('btnDeleteEvent').hidden = !event;
 
   state.formMotivo = event ? event.motivo : 'vacaciones';
@@ -729,6 +736,12 @@ function renderFormChips() {
     catGrid.appendChild(btn);
   }
 
+  const customField = document.getElementById('customMotivoField');
+  const customInput = document.getElementById('evCustomMotivo');
+  const isCustom = state.formMotivo === 'personalizado';
+  customField.hidden = !isCustom;
+  customInput.required = isCustom;
+
   const memGrid = document.getElementById('evMembersGrid');
   memGrid.innerHTML = '';
   for (const m of TEAM) {
@@ -755,11 +768,15 @@ async function saveEventFromForm() {
   let endDate = document.getElementById('evEndDate').value || startDate;
   if (endDate < startDate) endDate = startDate;
   const notes = document.getElementById('evNotes').value.trim();
+  const customLabel = state.formMotivo === 'personalizado'
+    ? document.getElementById('evCustomMotivo').value.trim()
+    : '';
   if (!startDate) return;
 
   const dbRow = {
     members: Array.from(state.formMembers),
     motivo: state.formMotivo,
+    custom_label: customLabel,
     start_date: startDate,
     end_date: endDate,
     notes,

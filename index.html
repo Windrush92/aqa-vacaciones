@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500..700;1,9..144,400..600&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=4">
 </head>
 <body>
   <div class="app-shell">
@@ -84,6 +84,11 @@
           <div class="chip-grid" id="evCategoryGrid" role="radiogroup" aria-label="Motivo"></div>
         </div>
 
+        <label class="field" id="customMotivoField" hidden>
+          <span class="field-label">Nombre del motivo personalizado</span>
+          <input type="text" id="evCustomMotivo" maxlength="40" placeholder="Ej: Turno médico, Home office, Mudanza...">
+        </label>
+
         <div class="field-row">
           <label class="field">
             <span class="field-label">Desde</span>
@@ -144,6 +149,6 @@
     </div>
   </dialog>
 
-  <script src="app.js" type="module"></script>
+  <script src="app.js?v=4" type="module"></script>
 </body>
 </html>

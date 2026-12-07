@@ -1,18 +1,19 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
-// AQA — Vacaciones Atención al Cliente (Chuli, Agus, Anto, Nela, Pablo y Lourdes)
+// AQA — Calendario Atención al Cliente (Chuli, Agus, Anto, Nela, Pablo, Lourdes y Josefina)
 
 const SUPABASE_URL = 'https://kxczzdgctplwayahdrpz.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt4Y3p6ZGdjdHBsd2F5YWhkcnB6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODk2Nzc0NjUsImV4cCI6MjEwNTI1MzQ2NX0.iyWDTbXzo6AnYJoatTMU5A9jTb0Z9aS4hWRjT46wOlk';
 const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 const TEAM = [
-  { id: 'chuli',   name: 'Chuli',   initials: 'CH', ink: '#C84332', bg: '#FDECE9' },
-  { id: 'agus',    name: 'Agus',    initials: 'AG', ink: '#2350B3', bg: '#EAF0FB' },
-  { id: 'anto',    name: 'Anto',    initials: 'AN', ink: '#B86B0B', bg: '#FDF2DF' },
-  { id: 'nela',    name: 'Nela',    initials: 'NE', ink: '#226D52', bg: '#E7F5EF' },
-  { id: 'pablo',   name: 'Pablo',   initials: 'PA', ink: '#6D28D9', bg: '#F2EBFE' },
-  { id: 'lourdes', name: 'Lourdes', initials: 'LO', ink: '#B02A5B', bg: '#FCEAF1' },
+  { id: 'chuli',    name: 'Chuli',    initials: 'CH', ink: '#C84332', bg: '#FDECE9' },
+  { id: 'agus',     name: 'Agus',     initials: 'AG', ink: '#2350B3', bg: '#EAF0FB' },
+  { id: 'anto',     name: 'Anto',     initials: 'AN', ink: '#B86B0B', bg: '#FDF2DF' },
+  { id: 'nela',     name: 'Nela',     initials: 'NE', ink: '#226D52', bg: '#E7F5EF' },
+  { id: 'pablo',    name: 'Pablo',    initials: 'PA', ink: '#6D28D9', bg: '#F2EBFE' },
+  { id: 'lourdes',  name: 'Lourdes',  initials: 'LO', ink: '#B02A5B', bg: '#FCEAF1' },
+  { id: 'josefina', name: 'Josefina', initials: 'JO', ink: '#0F766E', bg: '#E6F7F5' },
 ];
 
 const MOTIVOS = [
